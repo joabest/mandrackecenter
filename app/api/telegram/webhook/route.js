@@ -483,8 +483,10 @@ export async function POST(req){
   }
  }catch(e){
   console.error('Telegram webhook action failed',String(e));
-  try{await chat(chatId,'Não foi possível executar esta ação. Tente novamente ou chame o suporte: '+SUPPORT)}catch{}
-  return NextResponse.json({error:'Temporary processing error'},{status:500});
+  // Telegram retries non-2xx webhook responses. A 500 here replays the same
+  // update and repeatedly sends the user an error message. Acknowledge it
+  // without any outbound message; investigation continues in runtime logs.
+  return NextResponse.json({ok:true});
  }
  return NextResponse.json({ok:true});
 }
