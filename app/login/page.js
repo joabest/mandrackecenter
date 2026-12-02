@@ -3,12 +3,12 @@ import {useEffect,useState} from 'react';
 export default function Login(){
  const [pwd,setPwd]=useState(''),[key,setKey]=useState(''),[mode,setMode]=useState('telegram');
  const [error,setError]=useState(''),[busy,setBusy]=useState(false),[config,setConfig]=useState({});
- useEffect(()=>{if(new URLSearchParams(window.location.search).get('admin')==='1')setMode('admin');fetch('/api/public-config').then(r=>r.json()).then(setConfig).catch(()=>{})},[]);
+ useEffect(()=>{if(new URLSearchParams(window.location.search).get('admin')==='1')setMode('admin');fetch('/api/public-config',{cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('CONFIG_UNAVAILABLE');return r.json()}).then(setConfig).catch(()=>setConfig({bot:'mandrackecenterkeybot'}))},[]);
  async function submit(e){
   e.preventDefault();setBusy(true);setError('');
   try{
    const r=await fetch(mode==='admin'?'/api/login':'/api/member/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(mode==='admin'?{password:pwd}:{key:key.trim()})});
-   const d=await r.json();if(!r.ok)throw Error(d.error||'Falha de autenticação');
+   const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||('Servidor indisponível (HTTP '+r.status+'). Consulte os logs da Vercel.'));
    location.replace(d.redirect||(mode==='admin'?'/admin/dashboard':'/member'));
   }catch(e){setError(e.message)}finally{setBusy(false)}
  }
